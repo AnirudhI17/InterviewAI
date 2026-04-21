@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Connection Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #1a1a1a; color: #fff; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        .result { margin: 10px 0; padding: 10px; background: #2a2a2a; border-radius: 5px; }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+    </style>
+</head>
+<body>
+    <h1>InterviewAI API Connection Test</h1>
+    
+    <button onclick="testHealth()">Test Health Endpoint</button>
+    <button onclick="testSignup()">Test Signup</button>
+    <button onclick="testLogin()">Test Login</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        function log(message, isError = false) {
+            const div = document.createElement('div');
+            div.className = 'result ' + (isError ? 'error' : 'success');
+            div.textContent = message;
+            document.getElementById('results').prepend(div);
+        }
+
+        async function testHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                log(`✓ Health check: ${JSON.stringify(data)}`);
+            } catch (error) {
+                log(`✗ Health check failed: ${error.message}`, true);
+            }
+        }
+
+        async function testSignup() {
+            try {
+                const response = await fetch(`${API_URL}/auth/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User ' + Date.now(),
+                        email: `test${Date.now()}@example.com`,
+                        password: 'test123'
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.text();
+                    log(`✗ Signup failed (${response.status}): ${error}`, true);
+                    return;
+                }
+                
+                const data = await response.json();
+                log(`✓ Signup successful! User: ${data.user.email}`);
+            } catch (error) {
+                log(`✗ Signup error: ${error.message}`, true);
+            }
+        }
+
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'testpass123'
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.text();
+                    log(`✗ Login failed (${response.status}): ${error}`, true);
+                    return;
+                }
+                
+                const data = await response.json();
+                log(`✓ Login successful! User: ${data.user.email}`);
+            } catch (error) {
+                log(`✗ Login error: ${error.message}`, true);
+            }
+        }
+
+        // Auto-test on load
+        window.onload = () => {
+            log('Testing API connection...');
+            testHealth();
+        };
+    </script>
+</body>
+</html>

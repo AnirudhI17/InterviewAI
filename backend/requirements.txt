@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+google-genai
+python-dotenv
+pydantic
+sqlalchemy
+asyncpg
+passlib[bcrypt]
+bcrypt
+PyJWT
